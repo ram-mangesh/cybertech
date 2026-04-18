@@ -1,0 +1,78 @@
+version: '3.9'
+
+services:
+
+  # ── MySQL Database ──────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: insta_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-mangesh@2006}
+      MYSQL_DATABASE: socialmedia
+    ports:
+      - "3307:3306"          # Host 3307 → Container 3306 (conflict avoid for local MySQL)
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - insta_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-mangesh@2006}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Spring Boot Backend ──────────────────────────────────
+  backend:
+    build:
+      context: ./BACKEND
+      dockerfile: Dockerfile
+    container_name: insta_backend
+    restart: unless-stopped
+    environment:
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-mangesh@2006}
+      JWT_SECRET: ${JWT_SECRET:-myVeryStrongJwtSecretKeyAtLeast32Chars!!}
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8086:8086"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - insta_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8086/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ── React Frontend (Nginx) ───────────────────────────────
+  frontend:
+    build:
+      context: ./FRONTED
+      dockerfile: Dockerfile
+    container_name: insta_frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - insta_network
+
+# ── Volumes ─────────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+# ── Network ──────────────────────────────────────────────────
+networks:
+  insta_network:
+    driver: bridge

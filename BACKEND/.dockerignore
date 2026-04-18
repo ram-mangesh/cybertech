@@ -1,0 +1,14 @@
+# ── Maven Build Output ───────────────────────
+target/
+bin/
+
+# ── IDE Files ────────────────────────────────
+.classpath
+.project
+.settings/
+.factorypath
+*.class
+
+# ── Logs ─────────────────────────────────────
+*.log
+logs/
