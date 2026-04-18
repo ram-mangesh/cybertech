@@ -51,6 +51,9 @@ build/
 *.md5
 *.sha1
 
+# Secrets - NEVER commit these!
+src/main/resources/application.properties
+
 # OS
 Thumbs.db
 .DS_Store
