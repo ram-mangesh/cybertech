@@ -22,6 +22,9 @@ public class Userdtls {
     private String password;
 
     private String gender;
+
+    @Column(nullable = false)
+    private String role = "ROLE_USER"; // ROLE_USER or ROLE_ADMIN
     
     @Column(columnDefinition = "LONGTEXT")
     private String profileImage;
@@ -184,5 +187,13 @@ public class Userdtls {
 
     public void setLastActive(Long lastActive) {
         this.lastActive = lastActive;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

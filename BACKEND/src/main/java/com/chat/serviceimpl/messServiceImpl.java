@@ -42,6 +42,16 @@ public class messServiceImpl implements messservice {
         }
         if (message.getChat() != null && message.getChat().getId() != null) {
             Chatdtls c = chatrepo.findById(message.getChat().getId()).orElse(null);
+            
+            // Security Guard: Prevent Chat Injection IDOR
+            if (c != null && message.getUser() != null) {
+                boolean isMember = c.getUser().stream()
+                        .anyMatch(u -> u.getId().equals(message.getUser().getId()));
+                if (!isMember) {
+                    throw new RuntimeException("Unauthorized: User is not a member of this chat");
+                }
+            }
+            
             message.setChat(c);
         }
         if (message.getReel() != null && message.getReel().getId() != null) {
